@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reba's Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface-raised: #222634;
+  --border: #2e3347;
+  --text: #e8e9ed;
+  --text-muted: #8b8fa3;
+  --accent-coral: #ff6b6b;
+  --accent-amber: #f0a050;
+  --accent-teal: #4ecdc4;
+  --accent-violet: #a78bfa;
+  --accent-blue: #60a5fa;
+  --accent-rose: #fb7185;
+  --green: #34d399;
+  --red: #ef4444;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.grain {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 999;
+}
+
+header {
+  padding: 2rem 2.5rem 1rem;
+  display: flex; justify-content: space-between; align-items: flex-start;
+}
+
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem; font-weight: 400;
+  background: linear-gradient(135deg, var(--accent-coral), var(--accent-amber));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.date-display {
+  color: var(--text-muted); font-size: 0.85rem;
+  text-align: right; line-height: 1.6;
+}
+
+.date-display strong { color: var(--text); font-weight: 600; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.25rem;
+  padding: 1rem 2.5rem 2.5rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.5rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+.card-header {
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-bottom: 1rem; padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.card-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
+
+.card-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.1rem; font-weight: 400;
+}
+
+.card-subtitle { font-size: 0.75rem; color: var(--text-muted); }
+
+.task-item {
+  display: flex; align-items: flex-start; gap: 0.6rem;
+  padding: 0.5rem 0; border-bottom: 1px solid rgba(46,51,71,0.5);
+  font-size: 0.85rem; line-height: 1.5;
+}
+
+.task-item:last-child { border-bottom: none; }
+
+.task-check {
+  width: 16px; height: 16px; border-radius: 4px;
+  border: 2px solid var(--border); flex-shrink: 0;
+  margin-top: 2px; cursor: pointer; transition: all 0.2s;
+}
+
+.task-check:hover { border-color: var(--accent-teal); }
+.task-check.done { background: var(--green); border-color: var(--green); }
+
+.task-date { color: var(--text-muted); font-size: 0.75rem; white-space: nowrap; margin-left: auto; padding-left: 0.5rem; }
+
+.tag {
+  display: inline-block; padding: 0.15rem 0.5rem;
+  border-radius: 4px; font-size: 0.7rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+
+.tag-urgent { background: rgba(239,68,68,0.15); color: var(--red); }
+.tag-soon { background: rgba(240,160,80,0.15); color: var(--accent-amber); }
+.tag-info { background: rgba(96,165,250,0.15); color: var(--accent-blue); }
+.tag-ok { background: rgba(52,211,153,0.15); color: var(--green); }
+
+/* Progress bars */
+.progress-track {
+  width: 100%; height: 8px; background: var(--border);
+  border-radius: 4px; overflow: hidden; margin: 0.4rem 0;
+}
+
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  transition: width 0.6s ease;
+}
+
+.progress-label {
+  display: flex; justify-content: space-between;
+  font-size: 0.75rem; color: var(--text-muted);
+}
+
+/* Stats row */
+.stats-row {
+  display: flex; gap: 1rem; margin: 0.5rem 0;
+}
+
+.stat {
+  flex: 1; text-align: center;
+  padding: 0.75rem 0.5rem;
+  background: var(--surface-raised);
+  border-radius: 8px;
+}
+
+.stat-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.5rem;
+}
+
+.stat-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.2rem; }
+
+/* Week view */
+.week-row {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  margin-top: 0.75rem;
+}
+
+.day-cell {
+  text-align: center; padding: 0.4rem 0.2rem;
+  border-radius: 6px; font-size: 0.7rem;
+  background: var(--surface-raised);
+  border: 1px solid transparent;
+}
+
+.day-cell.today { border-color: var(--accent-coral); background: rgba(255,107,107,0.1); }
+.day-cell.has-event { background: rgba(78,205,196,0.12); }
+.day-cell .day-name { color: var(--text-muted); font-size: 0.6rem; display: block; }
+.day-cell .day-num { font-weight: 600; display: block; }
+
+.event-dot { width: 4px; height: 4px; border-radius: 50%; display: inline-block; margin: 1px; }
+
+/* Conflict badge */
+.conflict-badge {
+  background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 6px; padding: 0.5rem 0.75rem;
+  font-size: 0.8rem; margin-top: 0.5rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  header { padding: 1.5rem 1rem 0.5rem; }
+  .grid { padding: 0.75rem 1rem 2rem; grid-template-columns: 1fr; }
+  h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div>
+    <h1>Reba's Command Center</h1>
+    <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem;">Productivity dashboard — last updated April 3, 2026</p>
+  </div>
+  <div class="date-display">
+    <strong>Friday, April 3</strong><br>
+    Currently in Minnesota<br>
+    ✈️ BOS return: April 10
+  </div>
+</header>
+
+<div class="grid">
+
+  <!-- THIS WEEK -->
+  <div class="card" style="grid-column: span 1;">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(255,107,107,0.15); color: var(--accent-coral);">🔥</div>
+      <div><div class="card-title">This Week</div><div class="card-subtitle">April 3–10</div></div>
+    </div>
+    <div class="week-row">
+      <div class="day-cell today"><span class="day-name">Fri</span><span class="day-num">3</span></div>
+      <div class="day-cell"><span class="day-name">Sat</span><span class="day-num">4</span></div>
+      <div class="day-cell has-event"><span class="day-name">Sun</span><span class="day-num">5</span></div>
+      <div class="day-cell has-event"><span class="day-name">Mon</span><span class="day-num">6</span></div>
+      <div class="day-cell has-event"><span class="day-name">Tue</span><span class="day-num">7</span></div>
+      <div class="day-cell has-event"><span class="day-name">Wed</span><span class="day-num">8</span></div>
+      <div class="day-cell has-event"><span class="day-name">Thu</span><span class="day-num">9</span></div>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      <div class="task-item"><div class="task-check"></div><div>Stations of the Cross <span class="tag tag-info">today</span></div><div class="task-date">5pm ET</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Hazelwood Bloomington reservation</div><div class="task-date">Sun 4/5</div></div>
+      <div class="task-item"><div class="task-check"></div><div>NSYCC April E-board Meeting (Zoom)</div><div class="task-date">Mon 4/6 12pm CT</div></div>
+      <div class="task-item"><div class="task-check"></div><div>CorePower TT — Week 4 Session 1</div><div class="task-date">Tue 4/7</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Nucleus Monthly Meeting (Teams)</div><div class="task-date">Tue 4/7 6pm ET</div></div>
+      <div class="task-item"><div class="task-check"></div><div>CorePower TT — Week 4 Session 2</div><div class="task-date">Thu 4/9</div></div>
+      <div class="task-item"><div class="task-check"></div><div>✈️ Flight SY 251 MSP→BOS</div><div class="task-date">Fri 4/10 6:24am</div></div>
+    </div>
+  </div>
+
+  <!-- NSCRC COUNTDOWN -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(167,139,250,0.15); color: var(--accent-violet);">🧪</div>
+      <div><div class="card-title">NSCRC 2026</div><div class="card-subtitle">27th Northeast Student Chemistry Research Conference</div></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-num" style="color: var(--accent-violet);">15</div><div class="stat-label">Days Away</div></div>
+      <div class="stat"><div class="stat-num" style="color: var(--accent-teal);">119</div><div class="stat-label">Abstracts</div></div>
+      <div class="stat"><div class="stat-num" style="color: var(--accent-amber);">5</div><div class="stat-label">Orals</div></div>
+    </div>
+    <div style="margin-top: 0.75rem;">
+      <div class="task-item"><div class="task-check"></div><div>Practice Run at Simmons</div><div class="task-date">4/11–4/18</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Website final checks (Vercel)</div><div class="task-date">before 4/18</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Program PDF — final review</div><div class="task-date">before 4/18</div></div>
+      <div class="task-item"><div class="task-check"></div><div>🎯 <strong>Conference Day</strong></div><div class="task-date">April 18</div></div>
+    </div>
+    <div class="conflict-badge">⚠️ April 18 conflicts with CorePower In-Studio Intensive</div>
+  </div>
+
+  <!-- VEI PROGRAM -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(96,165,250,0.15); color: var(--accent-blue);">💻</div>
+      <div><div class="card-title">VEI Program</div><div class="card-subtitle">Digital Marketing & Graphics Design • Ends Sept 4</div></div>
+    </div>
+    <div class="progress-label"><span>Overall Progress</span><span>44%</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width: 44%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-teal));"></div></div>
+    <div style="margin-top: 0.5rem;">
+      <div class="task-item"><div class="task-check"></div><div>Adobe CC (PS, AI, ID) <span class="tag tag-urgent">10% — behind 1 day</span></div><div class="task-date">due 5/4</div></div>
+    </div>
+    <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--text-muted);">
+      <strong>Next up:</strong> AI in Adobe (5/5) → Premiere Pro (5/11) → Canva (6/2) → Figma (6/9)
+    </div>
+    <div style="margin-top: 0.5rem; font-size: 0.75rem; color: var(--accent-amber);">
+      ⏱ ~15 hours/week required
+    </div>
+  </div>
+
+  <!-- COREPOWER TT -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(78,205,196,0.15); color: var(--accent-teal);">🧘</div>
+      <div><div class="card-title">CorePower 200HR TT</div><div class="card-subtitle">Week 4 of 9 • Spring Break ends April 5</div></div>
+    </div>
+    <div class="progress-label"><span>Live Sessions</span><span>Week 4/9</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width: 44%; background: linear-gradient(90deg, var(--accent-teal), var(--green));"></div></div>
+
+    <div class="progress-label" style="margin-top: 0.5rem;"><span>CPYU Online</span><span>Weeks 1–4 done</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width: 36%; background: var(--accent-teal);"></div></div>
+
+    <div style="margin-top: 0.75rem;">
+      <div class="task-item"><div class="task-check"></div><div>Week 5 CPYU: C1 Assists lecture + journal</div><div class="task-date">0/2</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Week 6 CPYU: Customizations, DAPP, C1 Experience</div><div class="task-date">0/4</div></div>
+      <div class="task-item"><div class="task-check"></div><div>Week 7 CPYU: Meditation, Sankalpa, Mythology</div><div class="task-date">0/5</div></div>
+      <div class="task-item"><div class="task-check"></div><div>50 asana class journals</div><div class="task-date">ongoing</div></div>
+    </div>
+  </div>
+
+  <!-- NUCLEUS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(240,160,80,0.15); color: var(--accent-amber);">📰</div>
+      <div><div class="card-title">The Nucleus</div><div class="card-subtitle">NESACS • Associate Editor (In Training)</div></div>
+    </div>
+    <div class="task-item"><div class="task-check"></div><div>April edition — edits in progress</div><div class="task-date"><span class="tag tag-urgent">due soon</span></div></div>
+    <div class="task-item"><div class="task-check"></div><div>May/June (Summer) edition — editing</div><div class="task-date">ready by July 1</div></div>
+    <div class="task-item"><div class="task-check"></div><div>December edition — planning</div><div class="task-date">future</div></div>
+    <div class="task-item"><div class="task-check"></div><div>Monthly meeting w/ Craig Sergeant</div><div class="task-date">1st Tue/month</div></div>
+  </div>
+
+  <!-- LEGAL / ADMIN -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(251,113,133,0.15); color: var(--accent-rose);">⚖️</div>
+      <div><div class="card-title">Legal & Admin</div><div class="card-subtitle">Active cases & deadlines</div></div>
+    </div>
+    <div class="task-item"><div class="task-check"></div><div>Bankruptcy — adversary proceedings pending</div><div class="task-date">ongoing</div></div>
+    <div class="task-item"><div class="task-check"></div><div>MCAD case — portal updates needed</div><div class="task-date">ongoing</div></div>
+    <div class="task-item"><div class="task-check"></div><div>MCAD investigation meeting <span class="tag tag-soon">TBD</span></div><div class="task-date">~May 2 or 6</div></div>
+    <div class="task-item"><div class="task-check"></div><div>License renewal</div><div class="task-date">by May 1</div></div>
+    <div class="task-item"><div class="task-check done"></div><div style="text-decoration: line-through; color: var(--text-muted);">2025 taxes — filed</div><div class="task-date"><span class="tag tag-ok">done</span></div></div>
+    <div class="task-item"><div class="task-check done"></div><div style="text-decoration: line-through; color: var(--text-muted);">Property tax exemption — filed</div><div class="task-date"><span class="tag tag-ok">done</span></div></div>
+  </div>
+
+  <!-- UPCOMING APPOINTMENTS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(52,211,153,0.15); color: var(--green);">📅</div>
+      <div><div class="card-title">Upcoming Appointments</div><div class="card-subtitle">Next 30 days</div></div>
+    </div>
+    <div class="task-item"><div class="task-check"></div><div>MassAbility</div><div class="task-date">4/13 3pm ET</div></div>
+    <div class="task-item"><div class="task-check"></div><div>ACS Resume Development webinar</div><div class="task-date">4/15 11am CT</div></div>
+    <div class="task-item"><div class="task-check"></div><div>PAP w/ Dr. Bat</div><div class="task-date">4/16 3:40pm ET</div></div>
+    <div class="task-item"><div class="task-check"></div><div>NMR Workflows C&EN Webinar</div><div class="task-date">4/21 10am PT</div></div>
+    <div class="task-item"><div class="task-check"></div><div>Couples therapy</div><div class="task-date">4/22 3:15pm ET</div></div>
+    <div class="task-item"><div class="task-check"></div><div>Dr. Carter</div><div class="task-date">4/29 12:15pm ET</div></div>
+    <div class="task-item"><div class="task-check"></div><div>Harvard Art Museum</div><div class="task-date">4/30 4pm ET</div></div>
+  </div>
+
+  <!-- TRAVEL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon" style="background: rgba(167,139,250,0.15); color: var(--accent-violet);">✈️</div>
+      <div><div class="card-title">Travel</div><div class="card-subtitle">Upcoming trips</div></div>
+    </div>
+    <div class="task-item"><div class="task-check"></div><div><strong>Minnesota → Boston</strong> SY 251</div><div class="task-date">4/10 6:24am CT</div></div>
+    <div class="task-item"><div class="task-check"></div><div><strong>Vienna & Paris</strong> w/ partner</div><div class="task-date">late May–early June</div></div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.task-check').forEach(el => {
+  if (!el.classList.contains('done')) {
+    el.addEventListener('click', () => {
+      el.classList.toggle('done');
+      const text = el.nextElementSibling;
+      if (text) {
+        text.style.textDecoration = el.classList.contains('done') ? 'line-through' : 'none';
+        text.style.color = el.classList.contains('done') ? 'var(--text-muted)' : '';
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
